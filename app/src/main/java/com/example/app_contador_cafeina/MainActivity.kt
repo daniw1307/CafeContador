@@ -1,5 +1,7 @@
 package com.example.app_contador_cafeina
 
+
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,31 +18,39 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            App_Contador_Cafe()
+            // Usamos MaterialTheme directamente sin tema personalizado
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    PantallaCafe()
+                }
+            }
         }
     }
 }
 
+// Composable principal que aplica State Hoisting
 @Composable
-fun App_Contador_Cafe() {
-    var tazas by remember { mutableStateOf(0) }
+fun PantallaCafe() {
+    // El estado se eleva a este nivel
+    var contador by remember { mutableStateOf(0) }
 
-    fun añadir() { tazas++ }
-    fun reinicio() { tazas = 0 }
-
-    App_Contador_Cafe_Pantalla(
-        tazas = tazas,
-        añadir_taza = ::añadir,
-        Reinicio = ::reinicio
+    // Elevamos el estado y las funciones de evento
+    ContenedorCafe(
+        contador = contador,
+        onIncrementar = { contador++ },
+        onReiniciar = { contador = 0 }
     )
 }
 
-
+// Composable que recibe el estado como parametro (State Hoisting)
 @Composable
-fun App_Contador_Cafe_Pantalla(
-    tazas: Int,
-    añadir_taza: () -> Unit,
-    Reinicio: () -> Unit
+fun ContenedorCafe(
+    contador: Int,
+    onIncrementar: () -> Unit,
+    onReiniciar: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -49,35 +59,63 @@ fun App_Contador_Cafe_Pantalla(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Titulo
         Text(
-            text = "Tazas de café: $tazas",
-            fontSize = 32.sp
+            text = "Contador de Cafe",
+            fontSize = 28.sp,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Contador actual con color condicional (reto)
+        Text(
+            text = "Tazas: $contador",
+            fontSize = 48.sp,
+            color = if (contador > 10) Color.Red else Color.Unspecified
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Botones
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Button(
-                   onClick = añadir_taza,
-                   enabled = tazas<10
-            ) {
-                Text("Añadir taza")
+            Button(onClick = onIncrementar) {
+                Text("Anadir taza")
             }
-            Button(onClick = Reinicio) {
-                Text(" Reiniciar")
+
+            OutlinedButton(onClick = onReiniciar) {
+                Text("Reiniciar")
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        if (tazas >= 10) {
+        // Mensaje condicional cuando llega a 10 o mas
+        if (contador >= 10) {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFFFCDD2)
+                ),
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "ATENCION: Demasiada cafeina!",
+                    fontSize = 20.sp,
+                    color = Color.Red,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
 
+        // Mensaje adicional si supera 10 (reto completado)
+        if (contador > 10) {
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "¡Demasiada cafeína!",
-                color = Color.Red,
-                fontSize = 20.sp
+                text = "Has superado el limite recomendado",
+                fontSize = 14.sp,
+                color = Color.Red
             )
         }
     }
